@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Top Kitoblar — BookVerse</title>
+  <link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div id="toast-container"></div>
+
+<nav id="navbar">
+  <div class="container nav-inner">
+    <a href="../index.html" class="nav-logo">📚 Book<span>Verse</span></a>
+    <div class="nav-links">
+      <a href="../index.html" class="nav-link">🏠 Bosh sahifa</a>
+      <a href="books.html" class="nav-link">📖 Kitoblar</a>
+      <a href="top.html" class="nav-link active">🔥 Top kitoblar</a>
+      <a href="favorites.html" class="nav-link">♥ Sevimlilar</a>
+      <a href="admin.html" id="nav-admin-link" class="nav-link hidden">⚙️ Admin</a>
+    </div>
+    <div class="nav-search">
+      <span class="nav-search-icon">🔍</span>
+      <input type="text" placeholder="API dan qidirish..." id="nav-search-input" autocomplete="off">
+    </div>
+    <div class="nav-actions">
+      <button id="theme-toggle">🌙</button>
+      <div id="nav-auth-btns" class="nav-auth-btns">
+        <button class="btn btn-outline btn-sm" style="color:#fff;border-color:rgba(255,255,255,0.3)" onclick="openAuthModal('login')">Kirish</button>
+        <button class="btn btn-secondary btn-sm" onclick="openAuthModal('register')">Ro'yxat</button>
+      </div>
+      <div id="nav-user-menu" class="hidden" style="position:relative">
+        <div id="nav-avatar" class="user-avatar">U</div>
+        <div id="user-dropdown" class="user-menu hidden">
+          <div class="user-menu-header">
+            <div class="name" id="menu-name">User</div>
+            <div class="email" id="menu-email"></div>
+          </div>
+          <button class="user-menu-item" onclick="location.href='favorites.html'">♥ Sevimlilar</button>
+          <div class="menu-divider"></div>
+          <button class="user-menu-item danger" onclick="logout()">🚪 Chiqish</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div style="background:var(--navy);padding:3rem 0 2rem">
+  <div class="container">
+    <h1 style="color:#fff;font-family:var(--font-display);font-size:2.4rem;font-weight:900;margin-bottom:0.5rem">🔥 Top Kitoblar</h1>
+    <p style="color:rgba(255,255,255,0.6)">Open Library API orqali dunyodagi eng mashhur kitoblar</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="genre-filters" id="subject-pills">
+      <button class="genre-btn active" data-subject="fiction">Badiiy</button>
+      <button class="genre-btn" data-subject="science">Fan</button>
+      <button class="genre-btn" data-subject="history">Tarix</button>
+      <button class="genre-btn" data-subject="philosophy">Falsafa</button>
+      <button class="genre-btn" data-subject="biography">Biografiya</button>
+      <button class="genre-btn" data-subject="romance">Sevgi</button>
+      <button class="genre-btn" data-subject="mystery">Detektiv</button>
+      <button class="genre-btn" data-subject="poetry">She'riyat</button>
+    </div>
+
+    <div style="display:flex;gap:1rem;align-items:center;margin-bottom:2rem;flex-wrap:wrap">
+      <input type="text" id="api-search" class="form-input" style="max-width:320px" placeholder="🔍 API dan kitob qidirish...">
+      <button class="btn btn-primary" onclick="doApiSearch()">Qidirish</button>
+    </div>
+
+    <div id="top-grid" class="books-grid">
+      <div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div><p style="margin-top:0.5rem">Yuklanmoqda...</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- AUTH MODAL -->
+<div id="auth-modal" class="modal-overlay hidden">
+  <div class="modal"><div class="modal-header"><h3 class="modal-title">Kirish</h3><button class="modal-close">✕</button></div>
+    <div class="modal-body">
+      <div class="auth-tabs"><button class="auth-tab active" data-tab="login">Kirish</button><button class="auth-tab" data-tab="register">Ro'yxat</button></div>
+      <form id="login-form" class="auth-form active">
+        <div class="form-group"><label class="form-label">Email</label><input type="email" id="login-email" class="form-input" required></div>
+        <div class="form-group"><label class="form-label">Parol</label><input type="password" id="login-password" class="form-input" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">🔑 Kirish</button>
+      </form>
+      <form id="register-form" class="auth-form">
+        <div class="form-group"><label class="form-label">Ism</label><input type="text" id="reg-name" class="form-input" required></div>
+        <div class="form-group"><label class="form-label">Email</label><input type="email" id="reg-email" class="form-input" required></div>
+        <div class="form-group"><label class="form-label">Parol</label><input type="password" id="reg-password" class="form-input" required></div>
+        <div class="form-group"><label class="form-label">Tasdiqlang</label><input type="password" id="reg-password2" class="form-input" required></div>
+        <button type="submit" class="btn btn-primary" style="width:100%">🚀 Ro'yxatdan o'tish</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- BOOK DETAIL MODAL -->
+<div id="book-detail-modal" class="modal-overlay hidden">
+  <div class="modal modal-wide"><div class="modal-header"><h3 class="modal-title">Kitob haqida</h3><button class="modal-close">✕</button></div>
+    <div class="modal-body" id="book-detail-content"></div>
+  </div>
+</div>
+
+<footer><div class="container"><div class="footer-bottom"><span>© 2025 BookVerse</span><span>💛 Powered by Open Library API</span></div></div></footer>
+
+<script src="../js/store.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  window.apiBooks = [];
+  window.APP = { refresh() {} };
+
+  async function loadSubject(subject) {
+    const grid = document.getElementById('top-grid');
+    grid.innerHTML = `<div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div><p style="margin-top:0.5rem">Yuklanmoqda...</p></div>`;
+    const books = await API.fetchTopBooks(subject, 20);
+    window.apiBooks = books;
+    if (books.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">🌐</div><h3>Ma'lumot yuklanmadi</h3><p>Internet ulanishini tekshiring</p></div>`;
+      return;
+    }
+    grid.innerHTML = books.map(b => bookCardHTML(b)).join('');
+  }
+
+  async function doApiSearch() {
+    const q = document.getElementById('api-search').value.trim();
+    if (!q) return;
+    const grid = document.getElementById('top-grid');
+    grid.innerHTML = `<div class="loading-state" style="grid-column:1/-1"><div class="spinner"></div><p style="margin-top:0.5rem">Qidirilmoqda...</p></div>`;
+    const books = await API.searchBooks(q, 20);
+    window.apiBooks = books;
+    document.querySelectorAll('.genre-btn').forEach(b => b.classList.remove('active'));
+    if (books.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="icon">📭</div><h3>"${q}" bo'yicha natija topilmadi</h3></div>`;
+      return;
+    }
+    grid.innerHTML = books.map(b => bookCardHTML(b)).join('');
+  }
+
+  document.getElementById('api-search').addEventListener('keydown', e => { if (e.key === 'Enter') doApiSearch(); });
+  document.getElementById('subject-pills').addEventListener('click', e => {
+    const btn = e.target.closest('.genre-btn');
+    if (!btn) return;
+    document.querySelectorAll('#subject-pills .genre-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    loadSubject(btn.dataset.subject);
+  });
+  document.getElementById('nav-search-input')?.addEventListener('keydown', e => {
+    if (e.key === 'Enter') { document.getElementById('api-search').value = e.target.value; doApiSearch(); }
+  });
+
+  STORE.load().then(() => {
+    applyTheme(); updateNavUser();
+    loadSubject('fiction');
+  });
+</script>
+</body>
+</html>

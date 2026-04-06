@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — BookVerse</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .admin-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:998; }
+    @media(max-width:640px){ .admin-overlay.show{display:block;} }
+  </style>
+</head>
+<body>
+<div id="toast-container"></div>
+
+<!-- Admin Access Gate -->
+<div id="access-gate" style="display:none; min-height:100vh; align-items:center; justify-content:center; background:var(--navy);">
+  <div style="background:var(--bg-card);border-radius:var(--radius-lg);padding:2.5rem;max-width:420px;width:100%;margin:1rem;">
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div style="font-size:3rem;margin-bottom:0.5rem">🔐</div>
+      <h2 style="font-family:var(--font-display);font-size:1.6rem">Admin Panel</h2>
+      <p style="color:var(--text-sub);font-size:0.9rem;margin-top:0.3rem">Faqat adminlar kirishi mumkin</p>
+    </div>
+    <form id="admin-login-form">
+      <div class="form-group">
+        <label class="form-label">Admin Email</label>
+        <input type="email" id="gate-email" class="form-input" placeholder="sherzodshrek@gmail.com" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Parol</label>
+        <input type="password" id="gate-password" class="form-input" placeholder="••••••••" required>
+      </div>
+      <div id="gate-error" class="form-error"></div>
+      <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem">🔑 Kirish</button>
+    </form>
+    <div style="text-align:center;margin-top:1rem">
+      <a href="../index.html" style="color:var(--text-sub);font-size:0.85rem">← Bosh sahifaga qaytish</a>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Panel -->
+<div id="admin-panel" style="display:none">
+  <div class="admin-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <aside class="admin-sidebar" id="admin-sidebar">
+    <div class="admin-logo">
+      <h2>⚙️ Admin Panel</h2>
+      <p>BookVerse boshqaruv</p>
+    </div>
+    <nav class="admin-nav">
+      <button class="admin-nav-item active" data-section="dashboard" onclick="switchSection('dashboard')">
+        <span class="icon">📊</span> Dashboard
+      </button>
+      <button class="admin-nav-item" data-section="books" onclick="switchSection('books')">
+        <span class="icon">📚</span> Kitoblar
+      </button>
+      <button class="admin-nav-item" data-section="users" onclick="switchSection('users')">
+        <span class="icon">👥</span> Foydalanuvchilar
+      </button>
+      <button class="admin-nav-item" data-section="add-book" onclick="switchSection('add-book')">
+        <span class="icon">➕</span> Kitob qo'shish
+      </button>
+    </nav>
+    <div class="admin-back">
+      <a href="../index.html" class="btn btn-outline btn-sm" style="width:100%;justify-content:center">← Saytga qaytish</a>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="admin-content">
+    <div class="admin-topbar">
+      <div style="display:flex;align-items:center;gap:1rem">
+        <button id="mobile-menu-btn" style="display:none;background:none;border:none;font-size:1.3rem;cursor:pointer" onclick="openSidebar()">☰</button>
+        <h1 id="section-title">Dashboard</h1>
+      </div>
+      <div style="display:flex;align-items:center;gap:0.75rem">
+        <button id="theme-toggle" style="background:var(--gray-100);border:none;width:36px;height:36px;border-radius:50%;font-size:1rem;cursor:pointer">🌙</button>
+        <div style="display:flex;align-items:center;gap:0.5rem">
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem">A</div>
+          <div>
+            <div style="font-size:0.82rem;font-weight:700">Admin</div>
+            <div style="font-size:0.72rem;color:var(--text-sub)"><a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="4e3d262b3c34212a3d263c2b250e29232f2722602d2123">[email&#160;protected]</a></div>
+          </div>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="adminLogout()">🚪 Chiqish</button>
+      </div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="section-dashboard" class="admin-section">
+      <div class="stats-grid">
+        <div class="stat-card navy">
+          <div class="stat-card-icon">📚</div>
+          <div class="stat-card-num" id="s-books">0</div>
+          <div class="stat-card-label">Jami kitoblar</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-card-icon">👥</div>
+          <div class="stat-card-num" id="s-users">0</div>
+          <div class="stat-card-label">Foydalanuvchilar</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-card-icon">♥</div>
+          <div class="stat-card-num" id="s-favs">0</div>
+          <div class="stat-card-label">Jami sevimlilar</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-card-icon">🏷️</div>
+          <div class="stat-card-num" id="s-genres">0</div>
+          <div class="stat-card-label">Janrlar</div>
+        </div>
+      </div>
+
+      <!-- Recent books table -->
+      <div class="admin-table-wrap" style="margin-bottom:1.5rem">
+        <div class="admin-table-header">
+          <h3>📚 So'nggi qo'shilgan kitoblar</h3>
+          <button class="btn btn-primary btn-sm" onclick="switchSection('add-book')">+ Kitob qo'shish</button>
+        </div>
+        <table>
+          <thead><tr><th>Sarlavha</th><th>Muallif</th><th>Janr</th><th>Reyting</th><th>Sana</th></tr></thead>
+          <tbody id="recent-books-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BOOKS SECTION -->
+    <div id="section-books" class="admin-section" style="display:none">
+      <div class="admin-table-wrap">
+        <div class="admin-table-header">
+          <h3>📚 Barcha kitoblar</h3>
+          <div style="display:flex;gap:0.5rem">
+            <input type="text" id="admin-book-search" class="form-input" style="max-width:200px" placeholder="Qidirish...">
+            <button class="btn btn-primary btn-sm" onclick="switchSection('add-book')">+ Qo'shish</button>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Sarlavha</th><th>Muallif</th><th>Janr</th><th>Yil</th><th>Reyting</th><th>Amallar</th></tr></thead>
+          <tbody id="books-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- USERS SECTION -->
+    <div id="section-users" class="admin-section" style="display:none">
+      <div class="admin-table-wrap">
+        <div class="admin-table-header">
+          <h3>👥 Barcha foydalanuvchilar</h3>
+          <input type="text" id="admin-user-search" class="form-input" style="max-width:200px" placeholder="Qidirish...">
+        </div>
+        <table>
+          <thead><tr><th>Avatar</th><th>Ism</th><th>Email</th><th>Rol</th><th>Sevimlilar</th><th>Sana</th><th>Amallar</th></tr></thead>
+          <tbody id="users-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ADD BOOK SECTION -->
+    <div id="section-add-book" class="admin-section" style="display:none">
+      <div style="max-width:640px">
+        <div style="background:var(--bg-card);border-radius:var(--radius);padding:2rem;border:1px solid var(--border)">
+          <h3 style="font-size:1.2rem;margin-bottom:1.5rem;font-family:var(--font-display)" id="book-form-title">➕ Yangi kitob qo'shish</h3>
+          <form id="book-form">
+            <input type="hidden" id="book-edit-id">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+              <div class="form-group">
+                <label class="form-label">Kitob nomi *</label>
+                <input type="text" id="book-title" class="form-input" placeholder="Kitob sarlavhasi" required>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Muallif *</label>
+                <input type="text" id="book-author" class="form-input" placeholder="Muallif ismi" required>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+              <div class="form-group">
+                <label class="form-label">Janr</label>
+                <select id="book-genre" class="form-input">
+                  <option value="">Tanlang</option>
+                  <option>Roman</option><option>Ilmiy</option><option>Tarix</option>
+                  <option>Falsafa</option><option>Biografiya</option><option>Fantastika</option>
+                  <option>Detektiv</option><option>Boshqa</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Nashr yili</label>
+                <input type="number" id="book-year" class="form-input" placeholder="2024" min="1000" max="2099">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Reyting (1-5)</label>
+                <input type="number" id="book-rating" class="form-input" placeholder="4.5" min="1" max="5" step="0.1">
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+              <div class="form-group">
+                <label class="form-label">Sahifalar soni</label>
+                <input type="number" id="book-pages" class="form-input" placeholder="320">
+              </div>
+              <div class="form-group">
+                <label class="form-label">ISBN</label>
+                <input type="text" id="book-isbn" class="form-input" placeholder="978-...">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Muqova rasmi (URL)</label>
+              <input type="url" id="book-cover" class="form-input" placeholder="https://...">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tavsif</label>
+              <textarea id="book-desc" class="form-input" rows="4" placeholder="Kitob haqida qisqacha ma'lumot..."></textarea>
+            </div>
+            <div style="display:flex;gap:0.75rem">
+              <button type="submit" class="btn btn-primary">💾 Saqlash</button>
+              <button type="button" class="btn btn-outline" onclick="resetBookForm()">✕ Tozalash</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div id="confirm-modal" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 class="modal-title">⚠️ Tasdiqlash</h3>
+      <button class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <p id="confirm-text">Rostdan ham o'chirmoqchimisiz?</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('confirm-modal')">Bekor qilish</button>
+      <button class="btn btn-danger" id="confirm-ok-btn">O'chirish</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Book Modal -->
+<div id="edit-book-modal" class="modal-overlay hidden">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h3 class="modal-title">✏️ Kitobni tahrirlash</h3>
+      <button class="modal-close">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="edit-book-form">
+        <input type="hidden" id="edit-book-id">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group"><label class="form-label">Sarlavha</label><input type="text" id="edit-title" class="form-input" required></div>
+          <div class="form-group"><label class="form-label">Muallif</label><input type="text" id="edit-author" class="form-input" required></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem">
+          <div class="form-group"><label class="form-label">Janr</label>
+            <select id="edit-genre" class="form-input">
+              <option value="">Tanlang</option>
+              <option>Roman</option><option>Ilmiy</option><option>Tarix</option>
+              <option>Falsafa</option><option>Biografiya</option><option>Fantastika</option>
+              <option>Detektiv</option><option>Boshqa</option>
+            </select>
+          </div>
+          <div class="form-group"><label class="form-label">Yil</label><input type="number" id="edit-year" class="form-input"></div>
+          <div class="form-group"><label class="form-label">Reyting</label><input type="number" id="edit-rating" class="form-input" min="1" max="5" step="0.1"></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+          <div class="form-group"><label class="form-label">Sahifalar</label><input type="number" id="edit-pages" class="form-input"></div>
+          <div class="form-group"><label class="form-label">ISBN</label><input type="text" id="edit-isbn" class="form-input"></div>
+        </div>
+        <div class="form-group"><label class="form-label">Muqova URL</label><input type="url" id="edit-cover" class="form-input"></div>
+        <div class="form-group"><label class="form-label">Tavsif</label><textarea id="edit-desc" class="form-input" rows="3"></textarea></div>
+      </form>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('edit-book-modal')">Bekor qilish</button>
+      <button class="btn btn-primary" onclick="saveEditBook()">💾 Saqlash</button>
+    </div>
+  </div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script src="../js/store.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/app.js"></script>
+<script>
+  // ---- Access Gate ----
+  let adminUser = null;
+
+  function checkAccess() {
+    const cur = STORE.getCurrentUser();
+    if (cur && cur.role === 'admin') {
+      adminUser = cur;
+      showAdminPanel();
+      return;
+    }
+    document.getElementById('access-gate').style.display = 'flex';
+  }
+
+  function showAdminPanel() {
+    document.getElementById('access-gate').style.display = 'none';
+    document.getElementById('admin-panel').style.display = 'flex';
+    loadDashboard();
+    if (window.innerWidth <= 640) {
+      document.getElementById('mobile-menu-btn').style.display = 'block';
+    }
+  }
+
+  document.getElementById('admin-login-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const email = document.getElementById('gate-email').value.trim();
+    const pass  = document.getElementById('gate-password').value;
+    const result = STORE.loginUser(email, pass);
+    const errEl = document.getElementById('gate-error');
+    if (result.ok && result.user.role === 'admin') {
+      adminUser = result.user;
+      errEl.classList.remove('show');
+      showAdminPanel();
+    } else if (result.ok && result.user.role !== 'admin') {
+      errEl.textContent = 'Bu hisob admin emas!';
+      errEl.classList.add('show');
+    } else {
+      errEl.textContent = result.msg;
+      errEl.classList.add('show');
+    }
+  });
+
+  function adminLogout() {
+    STORE.logoutUser();
+    window.location.href = '../index.html';
+  }
+
+  // ---- Sections ----
+  function switchSection(sec) {
+    document.querySelectorAll('.admin-section').forEach(s => s.style.display = 'none');
+    document.querySelectorAll('.admin-nav-item').forEach(b => b.classList.toggle('active', b.dataset.section === sec));
+    document.getElementById(`section-${sec}`).style.display = 'block';
+    const titles = { dashboard:'Dashboard', books:'Kitoblar', users:'Foydalanuvchilar', 'add-book':'Kitob qo\'shish' };
+    document.getElementById('section-title').textContent = titles[sec] || sec;
+    closeSidebar();
+    if (sec === 'dashboard') loadDashboard();
+    else if (sec === 'books') loadBooksTable();
+    else if (sec === 'users') loadUsersTable();
+  }
+
+  // ---- Mobile sidebar ----
+  function openSidebar() {
+    document.getElementById('admin-sidebar').classList.add('open');
+    document.getElementById('sidebar-overlay').classList.add('show');
+  }
+  function closeSidebar() {
+    document.getElementById('admin-sidebar').classList.remove('open');
+    document.getElementById('sidebar-overlay').classList.remove('show');
+  }
+
+  // ---- Dashboard ----
+  function loadDashboard() {
+    const books = STORE.getBooks();
+    const users = STORE.getUsers();
+    const favCount = users.reduce((s,u) => s + (u.favorites||[]).length, 0);
+    const genres = new Set(books.map(b => b.genre).filter(Boolean));
+
+    document.getElementById('s-books').textContent = books.length;
+    document.getElementById('s-users').textContent = users.length;
+    document.getElementById('s-favs').textContent = favCount;
+    document.getElementById('s-genres').textContent = genres.size;
+
+    const tbody = document.getElementById('recent-books-table');
+    const recent = books.slice(-5).reverse();
+    tbody.innerHTML = recent.length === 0
+      ? `<tr><td colspan="5" style="text-align:center;color:var(--text-sub);padding:2rem">Hali kitob yo'q</td></tr>`
+      : recent.map(b => `
+        <tr>
+          <td><strong>${b.title}</strong></td>
+          <td>${b.author}</td>
+          <td>${b.genre || '—'}</td>
+          <td><span style="color:var(--orange)">★ ${parseFloat(b.rating||4).toFixed(1)}</span></td>
+          <td style="color:var(--text-sub);font-size:0.8rem">${new Date(b.createdAt).toLocaleDateString('uz-UZ')}</td>
+        </tr>`).join('');
+  }
+
+  // ---- Books Table ----
+  function loadBooksTable(q = '') {
+    const tbody = document.getElementById('books-table');
+    let books = STORE.getBooks();
+    if (q) books = books.filter(b => b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q));
+    tbody.innerHTML = books.length === 0
+      ? `<tr><td colspan="6" style="text-align:center;color:var(--text-sub);padding:2rem">Kitob topilmadi</td></tr>`
+      : books.map(b => `
+        <tr>
+          <td><strong>${b.title}</strong></td>
+          <td>${b.author}</td>
+          <td>${b.genre || '—'}</td>
+          <td>${b.year || '—'}</td>
+          <td><span style="color:var(--orange)">★ ${parseFloat(b.rating||4).toFixed(1)}</span></td>
+          <td style="display:flex;gap:0.4rem">
+            <button class="btn btn-sm" style="background:rgba(0,48,73,0.1);color:var(--navy)" onclick="editBook('${b.id}')">✏️ Tahrir</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteBook('${b.id}', '${b.title.replace(/'/g,"\\'")}')">🗑️</button>
+          </td>
+        </tr>`).join('');
+  }
+
+  document.getElementById('admin-book-search')?.addEventListener('input', e => loadBooksTable(e.target.value.trim().toLowerCase()));
+
+  // ---- Users Table ----
+  function loadUsersTable(q = '') {
+    const tbody = document.getElementById('users-table');
+    let users = STORE.getUsers();
+    if (q) users = users.filter(u => u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q));
+    tbody.innerHTML = users.map(u => `
+      <tr>
+        <td><div class="table-avatar">${u.avatar || u.name.charAt(0)}</div></td>
+        <td><strong>${u.name}</strong></td>
+        <td>${u.email}</td>
+        <td><span class="role-badge ${u.role}">${u.role === 'admin' ? '👑 Admin' : '👤 User'}</span></td>
+        <td>${(u.favorites||[]).length} ta</td>
+        <td style="color:var(--text-sub);font-size:0.8rem">${new Date(u.createdAt).toLocaleDateString('uz-UZ')}</td>
+        <td>${u.role !== 'admin' ? `<button class="btn btn-danger btn-sm" onclick="deleteUser('${u.id}', '${u.name.replace(/'/g,"\\'")}')">🗑️</button>` : '<span style="color:var(--text-light);font-size:0.8rem">—</span>'}</td>
+      </tr>`).join('');
+  }
+
+  document.getElementById('admin-user-search')?.addEventListener('input', e => loadUsersTable(e.target.value.trim().toLowerCase()));
+
+  // ---- Add Book ----
+  document.getElementById('book-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const editId = document.getElementById('book-edit-id').value;
+    const data = {
+      title:       document.getElementById('book-title').value.trim(),
+      author:      document.getElementById('book-author').value.trim(),
+      genre:       document.getElementById('book-genre').value,
+      year:        document.getElementById('book-year').value,
+      rating:      document.getElementById('book-rating').value || 4.0,
+      pages:       document.getElementById('book-pages').value,
+      isbn:        document.getElementById('book-isbn').value,
+      cover:       document.getElementById('book-cover').value,
+      description: document.getElementById('book-desc').value.trim(),
+    };
+    if (editId) {
+      STORE.updateBook(editId, data);
+      showToast('Kitob yangilandi! ✅', 'success');
+    } else {
+      STORE.addBook(data);
+      showToast('Kitob qo\'shildi! 🎉', 'success');
+    }
+    resetBookForm();
+    switchSection('books');
+  });
+
+  function resetBookForm() {
+    document.getElementById('book-form').reset();
+    document.getElementById('book-edit-id').value = '';
+    document.getElementById('book-form-title').textContent = '➕ Yangi kitob qo\'shish';
+  }
+
+  // ---- Edit Book ----
+  function editBook(id) {
+    const book = STORE.getBookById(id);
+    if (!book) return;
+    document.getElementById('edit-book-id').value = book.id;
+    document.getElementById('edit-title').value = book.title;
+    document.getElementById('edit-author').value = book.author;
+    document.getElementById('edit-genre').value = book.genre || '';
+    document.getElementById('edit-year').value = book.year || '';
+    document.getElementById('edit-rating').value = book.rating || '';
+    document.getElementById('edit-pages').value = book.pages || '';
+    document.getElementById('edit-isbn').value = book.isbn || '';
+    document.getElementById('edit-cover').value = book.cover || '';
+    document.getElementById('edit-desc').value = book.description || '';
+    openModal('edit-book-modal');
+  }
+
+  function saveEditBook() {
+    const id = document.getElementById('edit-book-id').value;
+    const data = {
+      title:       document.getElementById('edit-title').value.trim(),
+      author:      document.getElementById('edit-author').value.trim(),
+      genre:       document.getElementById('edit-genre').value,
+      year:        document.getElementById('edit-year').value,
+      rating:      document.getElementById('edit-rating').value,
+      pages:       document.getElementById('edit-pages').value,
+      isbn:        document.getElementById('edit-isbn').value,
+      cover:       document.getElementById('edit-cover').value,
+      description: document.getElementById('edit-desc').value.trim(),
+    };
+    STORE.updateBook(id, data);
+    closeModal('edit-book-modal');
+    showToast('Kitob yangilandi! ✅', 'success');
+    loadBooksTable();
+  }
+
+  // ---- Delete ----
+  let pendingDeleteFn = null;
+
+  function deleteBook(id, title) {
+    document.getElementById('confirm-text').textContent = `"${title}" kitobini o'chirmoqchimisiz?`;
+    document.getElementById('confirm-ok-btn').onclick = () => {
+      STORE.deleteBook(id);
+      closeModal('confirm-modal');
+      showToast('Kitob o\'chirildi', 'info');
+      loadBooksTable();
+      loadDashboard();
+    };
+    openModal('confirm-modal');
+  }
+
+  function deleteUser(id, name) {
+    document.getElementById('confirm-text').textContent = `"${name}" foydalanuvchisini o'chirmoqchimisiz?`;
+    document.getElementById('confirm-ok-btn').onclick = () => {
+      STORE.deleteUser(id);
+      closeModal('confirm-modal');
+      showToast('Foydalanuvchi o\'chirildi', 'info');
+      loadUsersTable();
+      loadDashboard();
+    };
+    openModal('confirm-modal');
+  }
+
+  // Close modal buttons
+  document.querySelectorAll('.modal-close').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const overlay = btn.closest('.modal-overlay');
+      if (overlay) { overlay.classLi

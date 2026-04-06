@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BookVerse</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: white;
+        }
+
+        /* NAVBAR */
+        nav {
+            background: #0c3c61;
+            display: flex;
+            align-items: center;
+            padding: 10px 20px;
+            gap: 20px;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        nav a:hover {
+            text-decoration: underline;
+        }
+
+        /* SECTIONS */
+        section {
+            padding: 30px;
+        }
+
+        /* BOSH SAHIFA HERO */
+        .hero {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .hero-text h1 {
+            font-size: 36px;
+        }
+
+        .hero-text p {
+            font-size: 16px;
+            color: #d1d5db;
+        }
+
+        .hero-buttons {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .hero-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .hero-buttons .primary {
+            background: #ef4444;
+            color: white;
+        }
+
+        .hero-buttons .secondary {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+
+        /* COUNTERS */
+        .counters {
+            display: flex;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .counter-item h2 {
+            font-size: 28px;
+            margin: 0;
+            color: #facc15;
+        }
+
+        .counter-item p {
+            margin: 0;
+            color: #d1d5db;
+        }
+
+        /* BOOKS SECTION */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        #search {
+            width: 180px;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        select {
+            width: 140px;
+            padding: 10px;
+            border-radius: 8px;
+            border: none;
+        }
+
+        .controls button {
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: none;
+            background: #3b82f6;
+            color: white;
+            cursor: pointer;
+        }
+
+        /* BOOKS */
+        .books {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            padding: 10px;
+            border-radius: 12px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+        }
+
+        .card img {
+            width: 100%;
+            border-radius: 8px;
+        }
+
+        .title {
+            font-size: 14px;
+            margin: 10px 0;
+            font-weight: bold;
+            color: #f3f4f6;
+        }
+
+        .fav-btn {
+            width: 100%;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(45deg, #ff416c, #ff4b2b);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .fav-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 10px #ff4b2b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <nav>
+        <a onclick="showSection('home')">🏠 Bosh sahifa</a>
+        <a onclick="showSection('books')">📚 Kitoblar</a>
+        <a onclick="showSection('top')">🔥 Top kitoblar</a>
+        <a onclick="showSection('fav')">❤️ Sevimlilar</a>
+    </nav>
+
+    <!-- BOSH SAHIFA -->
+    <section id="homeSection" class="hero-section">
+        <div class="hero">
+            <div class="hero-text">
+                <p>✨ KITOBLAR DUNYOSIGA XUSH KELIBSIZ</p>
+                <h1>Har bir sahifada <span style="color:#fbbf24;">yangi dunyo</span> kashf et</h1>
+                <p>Minglab kitoblar, eng yaxshi tavsiyalar va sevimli asarlaringizni bir joyda saqlash imkoniyati.</p>
+                <div class="hero-buttons">
+                    <button class="primary" onclick="showSection('books')">📚 Kitoblarni ko'rish</button>
+                    <button class="secondary">🔥 Top kitoblar</button>
+                </div>
+                <div class="counters">
+                    <div class="counter-item">
+                        <h2>6</h2>
+                        <p>KITOBLAR</p>
+                    </div>
+                    <div class="counter-item">
+                        <h2>2</h2>
+                        <p>FOYDALANUVCHILAR</p>
+                    </div>
+                    <div class="counter-item">
+                        <h2>∞</h2>
+                        <p>BILIM</p>
+                    </div>
+                </div>
+            </div>
+            <div class="hero-img">
+                <img src="https://via.placeholder.com/200x250?text=Kitob" alt="book" style="border-radius:12px;">
+            </div>
+        </div>
+    </section>
+
+    <!-- KITOBLAR -->
+    <section id="booksSection" style="display:none;">
+        <h1 style="text-align:center;">📚 Kitoblar</h1>
+        <div class="controls">
+            <input type="text" id="search" placeholder="Qidirish...">
+            <select id="genre">
+                <option value="programming">Dasturlash</option>
+                <option value="fiction">Badiiy</option>
+                <option value="history">Tarix</option>
+                <option value="science">Fan</option>
+                <option value="business">Biznes</option>
+            </select>
+            <button onclick="loadBooks()">Qidirish</button>
+        </div>
+        <div class="books" id="books"></div>
+    </section>
+
+    <!-- TOP KITOBLAR (можно потом наполнить) -->
+    <section id="topSection" style="display:none;">
+        <h1 style="text-align:center;">🔥 Top kitoblar</h1>
+        <p style="text-align:center;">Bu bo'lim keyin to'ldiriladi</p>
+    </section>
+
+    <!-- SEVIMLILAR -->
+    <section id="favSection" style="display:none;">
+        <h1 style="text-align:center;">❤️ Sevimlilar</h1>
+        <div class="books" id="favBooks"></div>
+    </section>
+
+    <script>
+        // ПЕРЕКЛЮЧЕНИЕ СЕКЦИЙ
+        function showSection(section) {
+            document.getElementById("homeSection").style.display = "none";
+            document.getElementById("booksSection").style.display = "none";
+            document.getElementById("topSection").style.display = "none";
+            document.getElementById("favSection").style.display = "none";
+
+            if (section === 'home') document.getElementById("homeSection").style.display = "block";
+            if (section === 'books') { document.getElementById("booksSection").style.display = "block"; loadBooks(); }
+            if (section === 'top') document.getElementById("topSection").style.display = "block";
+            if (section === 'fav') showFav();
+        }
+
+        // ЗАГРУЗКА КНИГ
+        const container = document.getElementById("books");
+
+        async function loadBooks() {
+            container.innerHTML = "Yuklanmoqda...";
+
+            const search = document.getElementById("search").value;
+            const genre = document.getElementById("genre").value;
+            const query = search || genre;
+
+            const res = await fetch(`https://openlibrary.org/search.json?q=${query}`);
+            const data = await res.json();
+
+            container.innerHTML = "";
+
+            data.docs.slice(0, 20).forEach(book => {
+                const cover = book.cover_i
+                    ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`
+                    : "https://via.placeholder.com/150";
+
+                const div = document.createElement("div");
+                div.className = "card";
+
+                div.innerHTML = `
+      <img src="${cover}">
+      <div class="title">${book.title}</div>
+      <button class="fav-btn" onclick='addToFav(${JSON.stringify(book)})'>❤️ Sevimli</button>
+    `;
+                container.appendChild(div);
+            });
+        }
+
+        // ДОБАВЛЕНИЕ В ИЗБРАННОЕ
+        function addToFav(book) {
+            let fav = JSON.parse(localStorage.getItem("fav")) || [];
+            if (!fav.find(b => b.key === book.key)) {
+                fav.push(book);
+                localStorage.setItem("fav", JSON.stringify(fav));
+                alert("Qo‘shildi ❤️");
+            }
+        }
+
+        // ПОКАЗАТЬ ИЗБРАННОЕ
+        function showFav() {
+            document.getElementById("favSection").style.display = "block";
+            const favContainer = document.getElementById("favBooks");
+            favContainer.innerHTML = "";
+            const fav = JSON.parse(localStorage.getItem("fav")) || [];
+            if (fav.length === 0) favContainer.innerHTML = "<p style='text-align:center;'>Hech narsa yo'q</p>";
+            fav.forEach(book => {
+                const cover = book.cover_i ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg` : "https://via.placeholder.com/150";
+                const div = document.createElement("div");
+                div.className = "card";
+                div.innerHTML = `<img src="${cover}"><div class="title">${book.title}</div>`;
+                favContainer.appendChild(div);
+            });
+        }
+
+        // АВТО LOAD HOME
+        showSection('home');
+    </script>
+
+</body>
+
+</html>
